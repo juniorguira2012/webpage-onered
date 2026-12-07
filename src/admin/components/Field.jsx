@@ -14,7 +14,10 @@ export default function Field({ field, value, onChange }) {
     className: 'mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500',
     ...(field.type === 'number' ? { min: 0, step: 'any' } : {}),
     ...(field.minLength ? { minLength: field.minLength } : {}),
+<<<<<<< HEAD
     ...(field.minLength ? { minLength: field.minLength } : {}),
+=======
+>>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
   };
   return (
     <label className="mb-4 block text-xs font-bold text-slate-600">

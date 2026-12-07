@@ -30,15 +30,15 @@ yarn-error.log*
 node_modules
 
 # Environment files
-docker-compose.yml
+# Local environment variables. Keep only the safe template versioned.
+/.env
+/.env.*
+!/.env.example
 
-# Environment variables - SECURITY: never commit .env files
-.env
-.env.*
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Local deployment configuration may contain credentials.
+/docker-compose.yml
+/docker-compose.override.yml
+/docker-compose.*.local.yml
 
 # Cache de herramientas
 .vite/

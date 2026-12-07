@@ -61,6 +61,8 @@ app.use(
           "'self'",
           "https://chatone.oneredrd.com",
           "https://www.google.com",
+          "https://www.youtube-nocookie.com",
+          "https://www.youtube.com",
           "https://pruebas.azul.com.do",
           "https://pagos.azul.com.do"
         ],
@@ -70,6 +72,7 @@ app.use(
           "'self'",
           "data:",
           "blob:",
+          "https:",
           "https://upload.wikimedia.org",
           "https://chatone.oneredrd.com"
         ]
@@ -305,9 +308,14 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: listaFacturas[0],
         monto: parseFloat(monto),
+<<<<<<< HEAD
         pasarela: 'azul',
         forma_pago: 'TARJETA CREDITO / DEBITO',
         tipopago: 'tarjeta', // 👈 Añadido para clasificar como Tarjeta de Crédito/Débito
+=======
+        pasarela: 'TARJETA CREDITO / DEBITO',
+        tipopago: 'azul',
+>>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
         transaccion: azulOrderId || authorizationCode || 'AZUL-ONLINE'
       };
 
@@ -354,9 +362,14 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: idFac,
         monto: montoFac,
+<<<<<<< HEAD
         pasarela: 'azul',
         forma_pago: 'TARJETA CREDITO / DEBITO',
         tipopago: 'tarjeta',
+=======
+        pasarela: 'TARJETA CREDITO / DEBITO',
+        tipopago: 'azul',
+>>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
         transaccion: `${azulOrderId || authorizationCode || 'AZUL-ONLINE'}-${idFac}`
       };
 
@@ -551,4 +564,8 @@ adminApi.initialize().then(() => {
 }).catch(error => {
   console.error('No se pudo inicializar la API de administración:', error);
   process.exit(1);
+<<<<<<< HEAD
 });
+=======
+});
+>>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)

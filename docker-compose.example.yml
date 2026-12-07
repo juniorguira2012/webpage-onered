@@ -1,0 +1,37 @@
+services:
+  web:
+    image: onered-web:latest
+    networks:
+      - network_public
+    deploy:
+      restart_policy:
+        condition: on-failure
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.web.rule=Host(`www.oneredrd.com`) || Host(`oneredrd.com`)"
+        - "traefik.http.routers.web.entrypoints=websecure"
+        - "traefik.http.routers.web.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.web.loadbalancer.server.port=3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in your local .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in your local .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in your local .env}
+      MIKROWISP_URL: ${MIKROWISP_URL:?Set MIKROWISP_URL in your local .env}
+      MIKROWISP_API_KEY: ${MIKROWISP_API_KEY:?Set MIKROWISP_API_KEY in your local .env}
+      AZUL_IS_TESTING: "false"
+      AZUL_ENV: production
+      AZUL_MERCHANT_ID_PROD: ${AZUL_MERCHANT_ID_PROD:?Set AZUL_MERCHANT_ID_PROD in your local .env}
+      AZUL_AUTH_KEY_PROD: ${AZUL_AUTH_KEY_PROD:?Set AZUL_AUTH_KEY_PROD in your local .env}
+      AZUL_MERCHANT_NAME: ONERED JWG532, S.R.L.
+      AZUL_MERCHANT_TYPE: Telecommunications
+      AZUL_CURRENCY_CODE: $$
+      AZUL_APPROVED_URL: https://www.oneredrd.com/pago-completado
+      AZUL_DECLINED_URL: https://www.oneredrd.com/pago-rechazado
+      AZUL_CANCEL_URL: https://www.oneredrd.com/consulta-factura
+
+networks:
+  network_public:
+    external: true
