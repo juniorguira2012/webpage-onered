@@ -308,14 +308,9 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: listaFacturas[0],
         monto: parseFloat(monto),
-<<<<<<< HEAD
         pasarela: 'azul',
         forma_pago: 'TARJETA CREDITO / DEBITO',
         tipopago: 'tarjeta', // 👈 Añadido para clasificar como Tarjeta de Crédito/Débito
-=======
-        pasarela: 'TARJETA CREDITO / DEBITO',
-        tipopago: 'azul',
->>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
         transaccion: azulOrderId || authorizationCode || 'AZUL-ONLINE'
       };
 
@@ -362,14 +357,9 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: idFac,
         monto: montoFac,
-<<<<<<< HEAD
         pasarela: 'azul',
         forma_pago: 'TARJETA CREDITO / DEBITO',
         tipopago: 'tarjeta',
-=======
-        pasarela: 'TARJETA CREDITO / DEBITO',
-        tipopago: 'azul',
->>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
         transaccion: `${azulOrderId || authorizationCode || 'AZUL-ONLINE'}-${idFac}`
       };
 
@@ -564,8 +554,4 @@ adminApi.initialize().then(() => {
 }).catch(error => {
   console.error('No se pudo inicializar la API de administración:', error);
   process.exit(1);
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)

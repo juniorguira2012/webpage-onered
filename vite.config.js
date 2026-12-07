@@ -6,13 +6,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-<<<<<<< HEAD
         target: 'http://localhost:3001',
         changeOrigin: true,
-=======
-        target: 'http://127.0.0.1:3001',
-        changeOrigin: false,
->>>>>>> d5f47b2 (Nuevo banner, server, panel administrativo)
         secure: false,
       },
       // Si vas a llamar directamente a bancard o puntoagil desde Vite
