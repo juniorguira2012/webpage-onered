@@ -1,24 +1,20 @@
-FROM node:20-slim
-
-# Instalamos git
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+FROM node:20-slim AS build
 
 WORKDIR /app
-
-# Tu truco para bypass de caché (Actualízalo al subir a Git)
-ENV CACHE_BYPASS=20261015v1.6.5
-
-# Limpiamos y clonamos
-RUN rm -rf ./* && git clone https://github.com/juniorguira2012/webpage-onered.git .
-
-# 1. Instalamos dependencias
-RUN npm install
-
-# 2. ¡PASO CRUCIAL!: Construir el proyecto de Vite
-# Esto genera la carpeta /dist con las imágenes y el código nuevo
+COPY package*.json ./
+RUN npm ci
+COPY . .
 RUN npm run build
 
-EXPOSE 3000
+FROM node:20-slim AS runtime
 
-# 3. Asegúrate de que server.js apunte a la carpeta /dist
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/server.js ./server.js
+COPY --from=build /app/server ./server
+COPY --from=build /app/dist ./dist
+
+EXPOSE 3000
 CMD ["node", "server.js"]

@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; 
 import { ArrowLeft, CreditCard, FileText, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import logo from '/assets/logos/logo-onered.png';
 import CheckoutAzul from './CheckoutAzul'; 
+import useSiteSettings from '../hooks/useSiteSettings';
 
 export default function ConsultaFactura() {
+  const { logoUrl } = useSiteSettings();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -152,7 +153,7 @@ export default function ConsultaFactura() {
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 text-center space-y-6">
         
         <div className="flex items-center justify-center gap-4">
-          <img src={logo} alt="OneRedRD" className="w-full h-auto object-contain max-w-[180px] mx-auto" />
+          <img src={logoUrl} alt="OneRedRD" className="w-full h-auto object-contain max-w-[180px] mx-auto" />
         </div>
 
         {!datosCliente ? (

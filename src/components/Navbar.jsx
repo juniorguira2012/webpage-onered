@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
 import { User, ShieldCheck, FileUp, Search, ExternalLink, Menu, CreditCard, X } from "lucide-react"; 
-import logo from "/assets/logos/logo-onered.png";
 import { useTranslation } from 'react-i18next';
 import LanguageSelector from "./LanguageSelector";
 import { useNavigate, useLocation } from "react-router-dom"; 
+import useSiteSettings from '../hooks/useSiteSettings';
 
 export default function Navbar() {
+  const { logoUrl } = useSiteSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -140,7 +141,7 @@ export default function Navbar() {
             className="relative block group h-full flex items-center"
           >
             <img
-              src={logo} 
+              src={logoUrl}
               alt="OneRedRD Logo" 
               className="h-16 md:h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
               style={{ maxWidth: 'none' }} 

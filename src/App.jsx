@@ -10,10 +10,20 @@ import LanguageSelector from './components/LanguageSelector';
 import PagoExitoso from './pages/PagoExitoso';
 import PagoDeclinado from './pages/PagoDeclinado';
 import PagoCancelado from './pages/PagoCancelado';
+import AdminPanel from './admin/AdminPanel';
 
 import './i18n';
 
 function App() {
+  return (
+    <Routes>
+      <Route path="/admin/*" element={<AdminPanel />} />
+      <Route path="/*" element={<PublicSite />} />
+    </Routes>
+  );
+}
+
+function PublicSite() {
   return (
     <div className="min-h-screen bg-white">
       <LanguageSelector />

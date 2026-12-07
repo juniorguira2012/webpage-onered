@@ -4,4 +4,7 @@ npm-debug.log
 .DS_Store
 .env
 .env.*
+/dist
+/docker-compose*.yml
+*.log
 

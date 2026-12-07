@@ -1,7 +1,8 @@
-import { useState } from 'react'; // Añadido useState
+import { createElement, useState } from 'react';
 import { Facebook, Instagram, Music2, Mail, Phone, X, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import FooterColumn from './FooterColumn';
+import useSiteSettings from '../hooks/useSiteSettings';
 
 import PrivacyPolicyContent from '../legal/PrivacyPolicyContent';
 import TermsOfServiceContent from '../legal/TermsOfServiceContent';
@@ -11,6 +12,7 @@ import DeliveryPolicyContent from '../legal/DeliveryPolicyContent';
 
 export default function Footer() {
   const { t } = useTranslation();
+  const siteSettings = useSiteSettings();
   const currentYear = new Date().getFullYear();
 
   // Estado para controlar el modal
@@ -105,6 +107,12 @@ export default function Footer() {
     { onClick: openDeliveryPolicy, label: t('footer_politica_entrega', 'Política de Entrega') },
   ];
 
+  const socialLinks = [
+    { key: 'facebookUrl', href: siteSettings.facebookUrl, Icon: Facebook, className: 'hover:text-[#1877F2] hover:border-[#1877F2] hover:shadow-blue-100' },
+    { key: 'instagramUrl', href: siteSettings.instagramUrl, Icon: Instagram, className: 'hover:text-[#E4405F] hover:border-[#E4405F] hover:shadow-pink-100' },
+    { key: 'tiktokUrl', href: siteSettings.tiktokUrl, Icon: Music2, className: 'hover:bg-black hover:text-white hover:shadow-slate-200' },
+  ].filter(link => link.href);
+
 return (
     <footer className="bg-slate-50 border-t border-slate-200 pt-16 pb-8 px-6">
       <div className="max-w-7xl mx-auto">
@@ -118,17 +126,22 @@ return (
             <p className="text-slate-500 text-sm leading-relaxed">
               {t('footer_eslogan', 'Llevando la mejor conectividad a cada rincón. Fibra óptica real para hogares y empresas dominicanas.')}
             </p>
-            <div className="flex gap-4">
-              <a href="https://www.facebook.com/p/Oneredrd-100080066528660/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#1877F2] hover:border-[#1877F2] hover:shadow-lg hover:shadow-blue-100 transition-all duration-300 cursor-pointer">
-                <Facebook size={20} strokeWidth={2} />
-              </a>
-              <a href="https://www.instagram.com/oneredrd/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#E4405F] hover:border-[#E4405F] hover:shadow-lg hover:shadow-pink-100 transition-all duration-300 cursor-pointer">
-                <Instagram size={20} strokeWidth={2} />
-              </a>
-              <a href="https://www.tiktok.com/@oneredrd1?_r=1&_t=ZS-93S2Y9lyMHk" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-black group transition-all duration-300 cursor-pointer hover:shadow-lg hover:shadow-slate-200">
-                <Music2 size={20} strokeWidth={2} />
-              </a>
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="flex gap-4">
+                {socialLinks.map(({ key, href, Icon, className }) => (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-600 hover:shadow-lg transition-all duration-300 cursor-pointer ${className}`}
+                    aria-label={key.replace('Url', '')}
+                  >
+                    {createElement(Icon, { size: 20, strokeWidth: 2 })}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Columnas Refactorizadas */}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowLeftRight, User } from "lucide-react"; 
+import { ArrowLeftRight, User } from "lucide-react";
 import { useTranslation } from 'react-i18next';
 
 // --- CORRECCIÓN DE RUTAS (Se elimina /public) ---
@@ -29,6 +29,19 @@ const EFEMERIDES = [
 export default function Hero() {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
+  const [offerIndex, setOfferIndex] = useState(0);
+  const [bannerImages, setBannerImages] = useState([]);
+  const [adminOffers, setAdminOffers] = useState([]);
+  const [adminOffersConfigured, setAdminOffersConfigured] = useState(false);
+  const [customerInfo, setCustomerInfo] = useState({
+    badge: '+1k',
+    caption: t('clientes', '+1,200 clientes felices en'),
+    location: t('lugar', 'Los Alcarrizos'),
+  });
+  const slides = bannerImages.length
+    ? bannerImages
+    : imagenes.map(src => ({ id: src, src }));
+  const activeSlideIndex = index % slides.length;
 
   const hoy = new Date();
   const diaActual = hoy.getDate();
@@ -39,10 +52,54 @@ export default function Hero() {
   );
 
   useEffect(() => {
+    if (slides.length < 2) return undefined;
     const intervalo = setInterval(() => {
-      setIndex((prev) => (prev + 1) % imagenes.length);
+      setIndex(prev => (prev + 1) % slides.length);
     }, 5000); 
     return () => clearInterval(intervalo);
+  }, [slides.length]);
+
+  useEffect(() => {
+    fetch('/api/content/banner-images')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(result => {
+        if (!Array.isArray(result.items)) throw new Error('Respuesta inválida del carrusel.');
+        setBannerImages(result.items);
+        setIndex(0);
+      })
+      .catch(error => console.error('No se pudo cargar la imagen del banner:', error));
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/content/offers')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(result => {
+        if (result.managed && Array.isArray(result.items)) {
+          setAdminOffersConfigured(true);
+          setAdminOffers(result.items);
+        }
+      })
+      .catch(error => console.error('No se pudieron cargar las ofertas administradas:', error));
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/content/customers')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(result => {
+        if (result.managed && Array.isArray(result.items)) {
+          setCustomerInfo(result.items[0] || null);
+        }
+      })
+      .catch(error => console.error('No se pudo cargar el contenido de clientes:', error));
   }, []);
 
   const promoTexto = t('promo_texto', 'Aumenta de 6 a 30 Mbps por solo');
@@ -51,16 +108,6 @@ export default function Hero() {
   const OFERTAS_MENSUALES = {
     0: { titulo: t('mes_0', "Enero Día de los Reyes Magos🤴🏽🚂:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
     1: { titulo: t('mes_1', "Febrero Mes de la Patria 🇩🇴:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    2: { titulo: t('mes_2', "Batalla del 30 de Marzo ⚔️:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    3: { titulo: t('mes_3', "Revolución del 24 de Abril ⚔️:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    4: { titulo: t('mes_4', "Mayo Día de las Madres 🤰:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    5: { titulo: t('mes_5', "Junio Día del Maestro 👨🏽‍🏫:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    6: { titulo: t('mes_6', "Julio Día del Padre 👨🏽:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    7: { titulo: t('mes_7', "Agosto Día de la Restauración:🗣️"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    8: { titulo: t('mes_8', "Septiembre Mes de la Biblia 📚:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    9: { titulo: t('mes_9', "Octubre Día de la raza 🧑‍🧑‍🧒‍🧒:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    10: { titulo: t('mes_10', "Noviembre Día de la Constitución:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" },
-    11: { titulo: t('mes_11', "Feliz Navidad 🎄:"), promo: <>{promoTexto} <span className="font-black underline ">RD$300</span> {promoExtra}</>, link: "https://chatone.oneredrd.com/hc/onered/es_DO/categories/oferta" }
   };
 
   const OFERTA_DEFAULT = { 
@@ -70,117 +117,158 @@ export default function Hero() {
   };
 
   const ofertaDelMes = OFERTAS_MENSUALES[mesActual] || OFERTA_DEFAULT;
+  const ribbonOffers = adminOffersConfigured ? adminOffers : [ofertaDelMes];
+  const activeOfferIndex = ribbonOffers.length ? offerIndex % ribbonOffers.length : 0;
+  const activeOffer = ribbonOffers[activeOfferIndex];
+
+  useEffect(() => {
+    if (ribbonOffers.length < 2) return undefined;
+    const interval = setInterval(() => {
+      setOfferIndex(previous => (previous + 1) % ribbonOffers.length);
+    }, 7000);
+    return () => clearInterval(interval);
+  }, [ribbonOffers.length]);
 
   return (
-    <header className="relative overflow-hidden pt-10 pb-24 md:pt-24 md:pb-40 px-6">
-      <div id="inicio" className="absolute top-0 right-0 -z-10 w-[500px] h-[500px] bg-blue-100/50 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/4"></div>
-      
-      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-        <div className="text-left relative">
-          <div className="text-left relative group">
-            <a 
-              href={ofertaDelMes.link} 
-              className="inline-flex items-center gap-3 px-5 py-2.5 bg-amber-50 border border-amber-200/60 rounded-full mb-8 shadow-sm transition-all duration-300 hover:shadow-md hover:bg-amber-100 hover:scale-[1.02] active:scale-95 cursor-pointer"
-            >
-              <span className="relative flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-green-600"></span>
-              </span>
-              <span className="text-[10px] md:text-xs font-black text-emerald-800 uppercase tracking-[0.15em]">
-                  {ofertaDelMes.titulo} <span className="text-emerald-600">{ofertaDelMes.promo}</span>
-              </span>
-              <span className="text-amber-400 text-xs ml-1 group-hover:translate-x-1 transition-transform">→</span>
-            </a>
+    <header id="inicio" className="relative min-h-[640px] w-full overflow-hidden bg-slate-950 sm:min-h-[700px]">
+      <div className="absolute inset-0 z-0" aria-hidden="true">
+        {slides.map((slide, imageIndex) => (
+          <img
+            key={slide.id}
+            src={slide.src}
+            alt=""
+            referrerPolicy="no-referrer"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ${imageIndex === activeSlideIndex ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
+      </div>
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-900/20" aria-hidden="true" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/45 via-transparent to-slate-950/10" aria-hidden="true" />
+
+      {activeOffer && (
+        <div className="absolute inset-x-0 top-16 z-40 border-b border-amber-200/10 bg-slate-850/90 shadow-lg shadow-slate-950/30 backdrop-blur-md md:top-12">
+          <div className="mx-auto flex min-h-12 max-w-[1440px] items-center gap-4 px-4 sm:px-10 lg:px-16">
+            <span className="shrink-0 rounded-md bg-amber-300/20 px-3 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-amber-200 sm:text-sm">
+              Ofertas
+            </span>
+            <div className="min-w-0 flex-1 overflow-hidden" role="region" aria-label="Ofertas destacadas" aria-roledescription="carrusel">
+              <div
+                className="flex transition-transform duration-1000 ease-in-out"
+                style={{ transform: `translateX(-${activeOfferIndex * 100}%)` }}
+              >
+                {ribbonOffers.map((offer, slideIndex) => {
+                  const title = offer.title || offer.titulo;
+                  const description = offer.description || offer.promo;
+                  const href = offer.url || offer.link;
+                  const slideContent = (
+                    <>
+                      <span className="max-w-[45%] shrink-0 truncate text-sm font-extrabold text-white sm:text-base">{title}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm text-white/75 sm:text-base">{description}</span>
+                      {href && <span aria-hidden="true" className="shrink-0 text-amber-200">→</span>}
+                    </>
+                  );
+                  const slideLabel = `${title}: ${typeof description === 'string' ? description : 'Ver oferta'}`;
+                  const slideClass = 'flex w-full shrink-0 items-center gap-2.5 py-4 text-sm text-white sm:gap-3';
+                  return (
+                    href ? (
+                      <a
+                        key={offer.id || `${title}-${slideIndex}`}
+                        href={href}
+                        tabIndex={slideIndex === activeOfferIndex ? 0 : -1}
+                        aria-hidden={slideIndex !== activeOfferIndex}
+                        aria-label={slideLabel}
+                        className={slideClass}
+                      >
+                        {slideContent}
+                      </a>
+                    ) : (
+                      <div
+                        key={offer.id || `${title}-${slideIndex}`}
+                        role="group"
+                        aria-roledescription="diapositiva"
+                        aria-label={slideLabel}
+                        aria-hidden={slideIndex !== activeOfferIndex}
+                        className={slideClass}
+                      >
+                        {slideContent}
+                      </div>
+                    )
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={`relative z-20 mx-auto flex min-h-[640px] max-w-[1440px] items-center px-6 ${
+        activeOffer ? 'pt-28 pb-20' : 'py-20'
+      } sm:min-h-[700px] sm:px-10 lg:px-16`}>
+        <div className="max-w-3xl">
+          <div className="mb-7 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.9)]" />
+              Fibra óptica para tu hogar
+            </span>
           </div>
 
-          <h1 className="text-5xl md:text-8xl font-black leading-[0.9] tracking-tighter text-slate-900 overflow-hidden">
+          <h1 className="max-w-3xl text-5xl font-black leading-[0.94] tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
             <span className="block animate-entrada-izq opacity-0">{t('nav_navega', 'Navega')}</span>
-            <span className="text-blue-600 italic block animate-entrada-der opacity-0">{t('nav_sin_limites', 'sin límites.')}</span>
+            <span className="mt-2 block animate-entrada-der text-sky-300 opacity-0">{t('nav_sin_limites', 'sin límites.')}</span>
           </h1>
-          
-          <p className="mt-8 text-xl text-slate-600 max-w-lg leading-relaxed font-medium">
-            {t('desc', 'La fibra óptica más estable de RD llegó para quedarse. Conecta tu hogar hoy mismo con')} <span className="text-blue-600 font-bold">ONERED</span>.
+
+          <p className="mt-7 max-w-2xl text-lg font-medium leading-relaxed text-white/80 sm:text-xl">
+            {t('desc', 'La fibra óptica más estable de RD llegó para quedarse. Conecta tu hogar hoy mismo con')} <span className="font-bold text-white">ONERED</span>.
           </p>
 
-          <div className="mt-12 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
-            <a href="https://bot.oneredrd.com/agendar-instalacion-shortcut" className="inline-block bg-blue-600 text-white px-10 py-5 rounded-2xl font-black text-xl hover:bg-blue-700 transition-all hover:scale-105 shadow-2xl shadow-blue-300 text-center">
-              {t('btn_solicitar', 'Solicitar Ahora')}
+          <div className="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center">
+            <a
+              href="https://bot.oneredrd.com/agendar-instalacion-shortcut"
+              className="inline-flex items-center justify-center rounded-2xl bg-blue-500 px-8 py-4 text-base font-black text-white shadow-xl shadow-blue-950/30 transition hover:-translate-y-0.5 hover:bg-blue-400 sm:text-lg"
+            >
+              {t('btn_solicitar', 'Solicitar Ahora')} <span className="ml-3 text-xl">→</span>
             </a>
-            
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center">
-                <div className="flex -space-x-3 mr-3">
+            {customerInfo && (
+              <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md">
+                <div className="flex -space-x-2">
                   {[
-                    { bg: "bg-blue-100", text: "text-blue-600" },
-                    { bg: "bg-green-100", text: "text-green-600" },
-                    { bg: "bg-orange-100", text: "text-orange-600" },
-                    { bg: "bg-purple-100", text: "text-purple-600" },
+                    'bg-blue-200 text-blue-800',
+                    'bg-emerald-200 text-emerald-800',
+                    'bg-orange-200 text-orange-800',
+                    'bg-violet-200 text-violet-800',
                   ].map((style, i) => (
-                    <div 
-                      key={i} 
-                      className={`w-9 h-9 rounded-full border-2 border-white ${style.bg} flex items-center justify-center shadow-sm transition-transform hover:scale-110 hover:z-10 cursor-pointer overflow-hidden`}
-                    >
-                      <User size={18} className={`${style.text}`} />
-                    </div>
+                    <span key={i} className={`grid h-8 w-8 place-items-center rounded-full border-2 border-slate-900/20 ${style}`}>
+                      <User size={15} />
+                    </span>
                   ))}
-                  <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-900 flex items-center justify-center shadow-sm">
-                    <span className="text-[10px] font-black text-white">+1k</span>
-                  </div>
+                  <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-slate-900/20 bg-slate-950 text-[9px] font-black text-white">
+                    {customerInfo.badge}
+                  </span>
                 </div>
-
-                <div className="flex flex-col justify-center">
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <span key={star} className="text-yellow-400 text-[10px]">★</span>
-                    ))}
-                  </div>
-                  <p className="text-[11px] font-bold text-slate-600 tracking-tight leading-none mt-1">
-                    {t('clientes', '+1,200 clientes felices en')} <span className="text-blue-600">{t('lugar', 'Los Alcarrizos')}</span>
+                <div>
+                  <div className="flex gap-0.5 text-xs text-amber-300" aria-label="5 estrellas">★★★★★</div>
+                  <p className="mt-0.5 text-xs font-semibold text-white/85">
+                    {customerInfo.caption} <span className="text-white">{customerInfo.location}</span>
                   </p>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* LADO DERECHO (SLIDER) */}
-        <div className="relative">
-          
-          {/* RENDERIZADO AUTOMÁTICO DE CINTAS/ICONOS */}
-          {eventoActivo && (
-            <div className="absolute top-[-60px] right-[-10px] z-[30] animate-bounce-slow">
-              <img 
-                src={eventoActivo.imagen} 
-                alt={eventoActivo.nombre}
-                className="w-40 md:w-50 drop-shadow-2xl"
-              />
-            </div>
-          )}
-
-          <div className="absolute -top-10 -left-10 bg-white p-5 rounded-[2rem] shadow-xl z-20 border border-slate-50 animate-bounce-slow">
-            <div className="flex items-center gap-4">
-              <ArrowLeftRight 
-                size={28} 
-                className="text-blue-500 hover:scale-125 animate-impulso transition-transform" 
-              />
-              <div className="flex flex-col">
-                <span className="text-[10px] font-black text-slate-400 uppercase">{t('real_time', 'En tiempo real')}</span>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl font-black text-slate-700">1000</span>
-                  <span className="text-sm font-black text-blue-500">Mbps</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="relative group h-[400px] md:h-[500px]">
-            <div className="absolute inset-0 bg-blue-600 rounded-[3rem] rotate-3"></div>
-            <div className="relative h-full w-full bg-slate-100 rounded-[3rem] overflow-hidden border-4 border-white">
-               {imagenes.map((img, i) => (
-                 <img key={i} src={img} className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"}`} />
-               ))}
-            </div>
+        <div className="absolute bottom-8 right-6 hidden items-center gap-3 rounded-2xl border border-white/15 bg-slate-950/35 px-5 py-4 text-white shadow-2xl backdrop-blur-lg md:flex lg:right-16">
+          <ArrowLeftRight size={25} className="text-sky-300" />
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">{t('real_time', 'En tiempo real')}</p>
+            <p className="mt-0.5 text-2xl font-black">1000 <span className="text-sm text-sky-300">Mbps</span></p>
           </div>
         </div>
+
+        {eventoActivo && (
+          <div className="absolute right-6 top-36 hidden md:block lg:right-16">
+            <img src={eventoActivo.imagen} alt={eventoActivo.nombre} className="w-32 drop-shadow-2xl lg:w-44" />
+          </div>
+        )}
       </div>
     </header>
   );

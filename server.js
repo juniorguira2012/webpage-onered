@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
+import { createAdminRouter } from './server/admin.js';
 
 const app = express();
 
@@ -304,8 +305,9 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: listaFacturas[0],
         monto: parseFloat(monto),
-        pasarela: 'TARJETA CREDITO / DEBITO',
-        ipopago: 'azul',
+        pasarela: 'azul',
+        forma_pago: 'TARJETA CREDITO / DEBITO',
+        tipopago: 'tarjeta', // 👈 Añadido para clasificar como Tarjeta de Crédito/Débito
         transaccion: azulOrderId || authorizationCode || 'AZUL-ONLINE'
       };
 
@@ -352,8 +354,9 @@ app.post('/api/pagos/confirmar-mikrowisp', async (req, res) => {
         token,
         idfactura: idFac,
         monto: montoFac,
-        pasarela: 'TARJETA CREDITO / DEBITO',
-        ipopago: 'azul',
+        pasarela: 'azul',
+        forma_pago: 'TARJETA CREDITO / DEBITO',
+        tipopago: 'tarjeta',
         transaccion: `${azulOrderId || authorizationCode || 'AZUL-ONLINE'}-${idFac}`
       };
 
@@ -531,13 +534,21 @@ try {
 });
 
 // ARCHIVOS ESTÁTICOS
+const adminApi = createAdminRouter();
+app.use('/api', adminApi.router);
+
 app.use(express.static(path.join(__dirname, 'dist')));
 
 app.get(/.*/, (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en: http://localhost:${PORT}`);
-  console.log(`💳 Entorno Azul actual: ${IS_PRODUCTION ? 'PRODUCCIÓN' : 'PRUEBAS (SANDBOX)'}`);
+adminApi.initialize().then(() => {
+  app.listen(PORT, () => {
+    console.log(`🚀 Servidor corriendo en: http://localhost:${PORT}`);
+    console.log(`💳 Entorno Azul actual: ${IS_PRODUCTION ? 'PRODUCCIÓN' : 'PRUEBAS (SANDBOX)'}`);
+  });
+}).catch(error => {
+  console.error('No se pudo inicializar la API de administración:', error);
+  process.exit(1);
 });

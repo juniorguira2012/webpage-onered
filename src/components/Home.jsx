@@ -5,6 +5,7 @@ import Cobertura from '../components/Cobertura';
 import Planes from '../components/Planes';
 import Contacto from '../components/Contacto';
 import LocationMap from '../components/LocationMap';
+import FloatingYoutubeVideo from '../components/FloatingYoutubeVideo';
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <Planes />
       <Contacto />
       <LocationMap />
+      <FloatingYoutubeVideo />
     </>
   );
 }

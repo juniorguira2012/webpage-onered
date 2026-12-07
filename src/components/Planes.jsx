@@ -1,22 +1,48 @@
+import { useEffect, useState } from 'react';
 import PlanCard from './PlanCard';
 import { useTranslation } from 'react-i18next'; // Importamos el hook
 import { 
   Wifi, 
-  Gamepad2, 
   Zap, 
   Rocket, 
   Building2, 
-  Globe2, ArrowDownCircle, ArrowUpCircle,
+  Globe2, ArrowDownCircle,
 } from "lucide-react";
+
+const defaultPlans = [
+  { name: 'Plan Básico', speedDownload: 30, speedUpload: 20, price: 1300 },
+  { name: 'Plan Express', speedDownload: 50, speedUpload: 35, price: 1500, featured: true },
+  { name: 'Plan Esencial', speedDownload: 60, speedUpload: 45, price: 2200 },
+  { name: 'Plan Avanzado', speedDownload: 80, speedUpload: 50, price: 2500 },
+  { name: 'Plan Business', speedDownload: 100, speedUpload: 70, price: 2800 },
+  { name: 'Plan Ultra', speedDownload: 200, speedUpload: 100, price: 3500 },
+];
+
+const planIcons = [Wifi, ArrowDownCircle, Zap, Rocket, Building2, Globe2];
 
 export default function Planes() {
   const { t } = useTranslation();
-
-  const iconProps = {
-    size: 30,
-    strokeWidth: 2.5,
-    className: "transition-transform group-hover:scale-110 duration-300"
+  const [planes, setPlanes] = useState(defaultPlans);
+  const translatedPlanNames = {
+    'Plan Básico': t('plan_basico', 'Plan Básico'),
+    'Plan Express': t('plan_express', 'Plan Express'),
+    'Plan Esencial': t('plan_esencial', 'Plan Esencial'),
+    'Plan Avanzado': t('plan_avanzado', 'Plan Avanzado'),
+    'Plan Business': t('plan_business', 'Plan Business'),
+    'Plan Ultra': t('plan_ultra', 'Plan Ultra'),
   };
+
+  useEffect(() => {
+    fetch('/api/content/plans')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(result => {
+        if (result.managed && Array.isArray(result.items)) setPlanes(result.items);
+      })
+      .catch(error => console.error('No se pudieron cargar los planes administrados:', error));
+  }, []);
 
   return (
     <section id="planes" className="py-24 px-6 max-w-7xl mx-auto bg-white">
@@ -33,55 +59,20 @@ export default function Planes() {
 
       {/* Grid de Planes */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-        <PlanCard 
-          nombre={t('plan_basico', 'Plan Básico')}
-          bajada="30"    
-          subida="20"    
-          precio="1,300"
-          icon={<Wifi {...iconProps} />}
-        />  
-
-        <PlanCard 
-          nombre={t('plan_express', 'Plan Express')}
-          bajada="50"    
-          subida="35"
-          precio="1,500"
-          destacado={true}
-          icon={<ArrowDownCircle {...iconProps} />}
-        />
-
-        <PlanCard 
-          nombre={t('plan_esencial', 'Plan Esencial')}
-          bajada="60"
-          subida="45"
-          precio="2,200"
-          icon={<Zap {...iconProps} />}
-        />
-        
-        <PlanCard 
-          nombre={t('plan_avanzado', 'Plan Avanzado')}
-          bajada="80"    
-          subida="50"
-          precio="2,500"
-          icon={<Rocket {...iconProps} />}
-        />
-
-        <PlanCard 
-          nombre={t('plan_business', 'Plan Business')}
-          bajada="100"    
-          subida="70"
-          precio="2,800"
-          icon={<Building2 {...iconProps} />}
-        />
-
-        <PlanCard 
-          nombre={t('plan_ultra', 'Plan Ultra')}
-          bajada="200"    
-          subida="100"
-          megas="1,000"
-          precio="3,500"
-          icon={<Globe2 {...iconProps} />}
-        />
+        {planes.map((plan, index) => {
+          const Icon = planIcons[index % planIcons.length];
+          return (
+            <PlanCard
+              key={plan.id || plan.name}
+              nombre={translatedPlanNames[plan.name] || plan.name}
+              bajada={plan.speedDownload}
+              subida={plan.speedUpload}
+              precio={new Intl.NumberFormat('en-US').format(plan.price)}
+              destacado={plan.featured}
+              icon={<Icon size={30} strokeWidth={2.5} className="transition-transform group-hover:scale-110 duration-300" />}
+            />
+          );
+        })}
       </div>
 
       <div className="mt-20 py-8 border-t border-slate-50 text-center">
